@@ -1,3 +1,47 @@
+<?php
+require_once "functions.php";
+            $courses = [
+                [  
+            "title" => "Html Basics",
+            "description" => "Learn HTML basics and start building web pages",
+            "image" => "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3Z1G6ECJDD5anmWpcgUTZcRLXVT3ITg2ikez6gVod7Q&s=10",
+            "alt" => "Html code",
+            "class" => "html",
+            "category" => [
+                 "Level" => "Beginner",
+                  "Length" => "6 weeks"
+                ]
+             ],
+
+             [
+                "title" => "CSS for styling",
+                "description" => "Learn CSS to style and enhance web pages",
+                "image" => "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvv7OXR4OWVoTsA_JfzIyagYHwBAhwVQkiwiA0vpFigw&s=10",
+                "alt" => "css logo",
+                "class" => "css",
+                "category" => [
+                    "Level"=> "Beginner",
+                    "Length" => "4 weeks"
+                 ]
+            ],
+
+            [
+                "title" => "JS for programming",
+               "description" => "Begin your web development journey with our JavaScript course.",
+               "image" => "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTl7iuikVlI5q6zhjaAzwUVXnkUSUa5kxiBHt_0tENWLQ&s=10",
+               "alt" => "js logo",
+               "class" => "js",
+               "category"    => [
+                  "Level"  => "Intermediate",
+                  "Length" => "9 weeks"
+                  ]
+                ]
+            ];
+            
+            $beginnerCourses = getCoursesByLevel($courses, "Beginner");
+            $courseSummaries = getCourseSummaries($courses);
+            $totalWeeks = getTotalWeeks($courses);
+        ?>
 
 <!DOCTYPE html>
 <html>  
@@ -66,40 +110,39 @@
         <section  id = "courses"> 
             <h2 class="section title"> Our Courses</h2>
             <p class = "section intra"> Pick a class you wanna explore </p>
-
-            <!-- html-->
-
-            <article class = "html">
-
-                <img src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3Z1G6ECJDD5anmWpcgUTZcRLXVT3ITg2ikez6gVod7Q&s=10"
-                alt="Html code" <br>
-
-                <h3 class = "html topic">  Html Basics </h3>
-                <p class = "html course">  Learn HTML basics and start building web pages </p>
-             </article>
-
-             <!-- css -->
-
-             <article class = "css">
-
-                <img src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvv7OXR4OWVoTsA_JfzIyagYHwBAhwVQkiwiA0vpFigw&s=10"
-                alt = "css logo"  <br>
-
-                <h3 class = "css topic"> CSS for styling </h3>
-                <p class = "css course"> Learn CSS to style and enhance web pages </p>    
-             </article>
+       
+       <?php foreach ($courses as $course): ?>
+        <article class="<?= $course["class"] ?>">
+                <img src="<?= $course["image"] ?>" alt="<?= $course["alt"] ?>"> <br>
+                 <h3 class="<?= $course["class"] ?> topic"><?= $course["title"] ?></h3>
+                 <p class="<?= $course["class"] ?> course"><?= $course["description"] ?></p>
+        </article>
+       <?php endforeach; ?>
 
 
-             <!-- js -->
+       <!-- Beginner Courses -->
+       <h2>Beginner Courses</h2>
 
-             <article class = "js">
+       <?php foreach ($beginnerCourses as $course): ?>
+           <article class="<?= $course["class"] ?>">
+               <img src="<?= $course["image"] ?>" alt="<?= $course["alt"] ?>"> <br>
+               <h3 class="<?= $course["class"] ?> topic"><?= $course["title"] ?></h3>
+               <p class="<?= $course["class"] ?> course"><?= $course["description"] ?></p>
+           </article>
+       <?php endforeach; ?>
 
-                <img src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTl7iuikVlI5q6zhjaAzwUVXnkUSUa5kxiBHt_0tENWLQ&s=10"
-                alt = "js logo" <br>
+       <!-- Course at a glance -->
+       <h2>Course at a glance</h2>
+       <ul>
+           <?php foreach ($courseSummaries as $line): ?>
+               <li><?= $line ?></li>
+           <?php endforeach; ?>
+       </ul>
 
-                <h3 class = "js topic"> JS for programming </h3>
-                <p class = "js course"> Begin your web development journey with our JavaScript course. </p>
-            </article>
+       <p>Total study time: <?= formatDuration($totalWeeks) ?></p>
+   </section>
+
+             
 
             <!-- Learning Resources -->
 
