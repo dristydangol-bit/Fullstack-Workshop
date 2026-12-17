@@ -9,7 +9,7 @@ if ($id === false || $id < 1) {
 }
 
 $stmt = $pdo->prepare(
-    'SELECT CourseID, Title FROM Courses WHERE CourseID = :id'
+    'SELECT CourseID, Title, Image FROM Courses WHERE CourseID = :id'
 );
 
 $stmt->execute(['id' => $id]);
@@ -31,19 +31,97 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Title is required.';
     }
 
+    // Image validation
+    $maxSize = 2 * 1024 * 1024;
+
+    $allowed = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+    ];
+
+    $imageFile = null;
+    $imagePath = null;
+    $mime = null;
+
+    $file = $_FILES['file'] ?? null;
+
+    if ($file !== null && $file['error'] !== UPLOAD_ERR_NO_FILE) {
+
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            $errors[] = 'The upload failed. Please try again.';
+
+        } elseif ($file['size'] > $maxSize) {
+            $errors[] = 'File is too large (maximum 2 MB).';
+
+        } else {
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime = $finfo->file($file['tmp_name']);
+
+            if (!isset($allowed[$mime])) {
+                $errors[] = 'Only JPG, PNG or WEBP images are allowed.';
+                $mime = null;
+            }
+        }
+    }
+
+    // Save uploaded image
+    if (!$errors && $mime !== null) {
+
+        $imageFile = bin2hex(random_bytes(16)) . '.' . $allowed[$mime];
+
+        $imagePath = __DIR__ . '/uploads/' . $imageFile;
+
+        if (!move_uploaded_file($file['tmp_name'], $imagePath)) {
+            $errors[] = 'The image could not be saved.';
+            $imageFile = null;
+            $imagePath = null;
+        }
+    }
+
+    // Update course
     if (!$errors) {
 
-        $stmt = $pdo->prepare(
-            'UPDATE Courses SET Title = :title WHERE CourseID = :id'
-        );
+        try {
 
-        $stmt->execute([
-            'title' => $title,
-            'id' => $id
-        ]);
+            $stmt = $pdo->prepare(
+                'UPDATE Courses
+                 SET Title = :title,
+                     Image = COALESCE(:image, Image)
+                 WHERE CourseID = :id'
+            );
 
-        header('Location: index.php');
-        exit;
+            $stmt->execute([
+                'title' => $title,
+                'image' => $imageFile,
+                'id' => $id,
+            ]);
+
+            // Remove old image after successful update
+            if ($imageFile !== null && !empty($record['Image'])) {
+
+                $oldPath = __DIR__ . '/uploads/'
+                    . basename($record['Image']);
+
+                if (is_file($oldPath)) {
+                    unlink($oldPath);
+                }
+            }
+
+            header('Location: index.php');
+            exit;
+
+        } catch (PDOException $e) {
+
+            // Remove new image if database update fails
+            if ($imagePath !== null && is_file($imagePath)) {
+                unlink($imagePath);
+            }
+
+            error_log($e->getMessage());
+
+            $errors[] = 'The record could not be saved. Please try again.';
+        }
     }
 }
 ?>
@@ -87,7 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </ul>
         <?php endif; ?>
 
-        <form method="post">
+        <form method="post" enctype="multipart/form-data">
 
             <label for="title">Title</label>
 
@@ -96,6 +174,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 id="title"
                 name="title"
                 value="<?= htmlspecialchars($title) ?>"
+            >
+
+            <?php if (!empty($record['Image'])): ?>
+                <p>Current image:</p>
+                <img
+                    src="uploads/<?= htmlspecialchars(basename($record['Image'])) ?>"
+                    alt="Current course image"
+                    width="150"
+                >
+            <?php endif; ?>
+
+            <label for="file">
+                New Image (JPG, PNG or WEBP, maximum 2 MB)
+            </label>
+
+            <input
+                type="file"
+                id="file"
+                name="file"
+                accept="image/jpeg,image/png,image/webp"
             >
 
             <button type="submit">Save changes</button>
