@@ -295,3 +295,25 @@ footer a:hover {
   }
 }
 
+.add-course form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 300px;
+}
+
+.add-course form label {
+    margin: 0;
+}
+
+.add-course form input {
+    margin: 0 0 8px 0;
+    padding: 8px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.add-course form button {
+    margin-top: 0;
+    width: fit-content;
+}

@@ -1,5 +1,7 @@
 <?php
 require __DIR__ . '/connect.php';
+require 'auth_check.php'
+require 'session_config.php';
 
 $errors = [];
 $title = '';
@@ -116,6 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <li><a href="index.php">Home</a></li>
             <li><a href="index.php#courses">Courses</a></li>
             <li><a href="add.php">Add Course</a></li>
+            <li><a href="logout.php">Logout</a></li>
         </ul>
     </nav>
 </header>

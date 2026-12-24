@@ -1,5 +1,5 @@
 <?php
-
+require 'session_config.php';
 require __DIR__ . '/config.php';
 
 $options = [
